@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+    {{ block.super }}  {# keeps Add Loan and export buttons #}
+
+    <!-- View Aging Report button with emoji -->
+    <li>
+        <a class="button" href="{% url 'loans:loan_aging_report' %}">📊 View Aging Report</a>
+    </li>
+{% endblock %}

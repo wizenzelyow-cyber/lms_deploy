@@ -1,0 +1,37 @@
+{% load form_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; }
+        h2 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h2>Loan Report</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Borrower</th>
+            <th>Amount</th>
+            <th>Interest</th>
+            <th>Due Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for loan in loans %}
+        <tr>
+            <td>{{ loan.borrower.name }}</td>
+            <td>₱{{ loan.amount }}</td>
+            <td>{{ loan.interest_rate }}%</td>
+            <td>{{ loan.due_date }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>

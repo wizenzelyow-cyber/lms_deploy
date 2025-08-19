@@ -1,0 +1,166 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<style>
+    .loan-table th, .loan-table td {
+        padding: 6px 10px;
+        text-align: left;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-check-input {
+        margin-right: 8px;
+    }
+    .form-control {
+        width: 300px;
+    }
+    .allocated {
+        font-size: 0.9em;
+        color: #555;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Add Payment</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <!-- Borrower -->
+    <div class="form-group">
+        {{ form.borrower.label_tag }}
+        {{ form.borrower.errors }}
+        {{ form.borrower }}
+    </div>
+
+    <!-- Loan (Single Selection) -->
+    <div class="form-group" id="loans-container">
+        <label>Loan</label>
+        <div id="loan-dropdown">
+            {{ form.loans.label_tag }}
+            {{ form.loans.errors }}
+            {{ form.loans }}
+        </div>
+        <div id="loan-checkboxes">
+            {% if form.loans.queryset %}
+                <table class="loan-table bordered">
+                    <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Loan Type</th>
+                            <th>Amount</th>
+                            <th>Select</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in form.loans.queryset %}
+                            <tr>
+                                <td>{{ loan.id }}</td>
+                                <td>{{ loan.loan_type.name|default:"No Type" }}</td>
+                                <td>{{ loan.amount }}</td>
+                                <td>
+                                    <input type="radio" name="loans" value="{{ loan.id }}" class="form-check-input loan-radio"
+                                           {% if loan.id in form.loans.value %}checked{% endif %}>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="help">Select a borrower to load their active loans.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="form-group">
+        {{ form.amount.label_tag }}
+        {{ form.amount.errors }}
+        {{ form.amount }}
+    </div>
+
+    <div class="form-group">
+        {{ form.interest_paid.label_tag }}
+        {{ form.interest_paid.errors }}
+        {{ form.interest_paid }}
+    </div>
+
+    <div class="form-group">
+        {{ form.penalties.label_tag }}
+        {{ form.penalties.errors }}
+        {{ form.penalties }}
+    </div>
+
+    <div class="form-group">
+        {{ form.or_number.label_tag }}
+        {{ form.or_number.errors }}
+        {{ form.or_number }}
+    </div>
+
+    <div class="form-group">
+        {{ form.payment_date.label_tag }}
+        {{ form.payment_date.errors }}
+        {{ form.payment_date }}
+    </div>
+
+    <button type="submit" class="default">Save Payment</button>
+</form>
+
+<p><a href="{% url 'admin:loans_payment_changelist' %}">← Back to Payment List</a></p>
+
+<!-- AJAX and dynamic loan loading -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/js/select2.full.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/css/select2.min.css" rel="stylesheet" />
+
+<script>
+$(function() {
+    // Initialize Select2 for searchable loan dropdown
+    $('#id_loans').select2({
+        placeholder: 'Select a loan',
+        width: '300px'
+    });
+
+    // Load loans when borrower changes
+    $('#id_borrower').change(function() {
+        var borrowerId = $(this).val();
+        if (!borrowerId) {
+            $('#loan-checkboxes').html('<p class="help">Select a borrower to load their active loans.</p>');
+            return;
+        }
+
+        $.ajax({
+            url: "{% url 'ajax_get_loans' %}",
+            data: { borrower_id: borrowerId },
+            dataType: 'json',
+            success: function(data) {
+                if (!data.loans || data.loans.length === 0) {
+                    $('#loan-checkboxes').html('<p class="help">No active loans found.</p>');
+                    return;
+                }
+
+                let html = '<table class="loan-table bordered"><thead><tr><th>Loan ID</th><th>Loan Type</th><th>Amount</th><th>Select</th></tr></thead><tbody>';
+                data.loans.forEach(function(loan) {
+                    html += `
+                        <tr>
+                            <td>${loan.id}</td>
+                            <td>${loan.loan_type_name || 'No Type'}</td>
+                            <td>${loan.amount}</td>
+                            <td><input type="radio" name="loans" value="${loan.id}" class="form-check-input loan-radio"></td>
+                        </tr>`;
+                });
+                html += '</tbody></table>';
+                $('#loan-checkboxes').html(html);
+            },
+            error: function() {
+                $('#loan-checkboxes').html('<p class="errornote">Error loading loans.</p>');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

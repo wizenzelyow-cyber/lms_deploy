@@ -1,0 +1,11 @@
+{% load form_filters %}
+{% extends 'base.html' %}
+{% block content %}
+<h2>Delete Borrower</h2>
+<p>Are you sure you want to delete <strong>{{ borrower.name }}</strong>?</p>
+<form method="POST">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete</button>
+    <a href="{% url 'borrower_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

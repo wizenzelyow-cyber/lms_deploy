@@ -1,0 +1,161 @@
+{% extends 'loans/base.html' %}
+{% load humanize %}
+{% load custom_filters %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Title & Subtitle -->
+    <h1 class="mb-1 fw-bold">Dashboard</h1>
+    <p class="text-muted mb-4">Welcome to your Loan Management System Dashboard</p>
+
+    <!-- Dashboard Metrics -->
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        <!-- Total Borrowers -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Borrowers</h6>
+                <h3 class="fw-bold text-primary">{{ total_borrowers|default:"0" }}</h3>
+            </div>
+        </div>
+
+        <!-- Active Loans -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Active Loans</h6>
+                <h3 class="fw-bold text-success">{{ active_loans|default:"0" }}</h3>
+            </div>
+        </div>
+
+        <!-- Total Share Capital -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Share Capital</h6>
+                <h3 class="fw-bold text-primary">
+                    ₱{{ total_share_capital|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Total Loaned Amount -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Loaned</h6>
+                <h3 class="fw-bold text-danger">
+                    ₱{{ total_loan_amount|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Total Interest -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Interest</h6>
+                <h3 class="fw-bold text-warning">
+                    ₱{{ total_interest|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Total Service Fee -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Service Fee</h6>
+                <h3 class="fw-bold text-info">
+                    ₱{{ total_service_fee|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Total Paid -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Paid</h6>
+                <h3 class="fw-bold text-info">
+                    ₱{{ total_paid|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Payments Records -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Payments</h6>
+                <h4 class="fw-bold">{{ total_payments|default:"0" }} records</h4>
+                <p class="mb-0 text-muted">
+                    ₱{{ total_payment_amount|default:"0.00"|floatformat:2|intcomma }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Remaining Balance -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Remaining Balance</h6>
+                <h3 class="fw-bold text-warning">
+                    ₱{{ total_remaining|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- Total Penalties -->
+        <div class="col">
+            <div class="card shadow-sm border-0 h-100 text-center p-3">
+                <h6 class="text-secondary">Total Penalties</h6>
+                <h3 class="fw-bold text-dark">
+                    ₱{{ total_penalties|default:"0.00"|floatformat:2|intcomma }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="card mt-5 shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="card-title">Loans Per Year</h5>
+            <div style="height: 400px;">
+                <canvas id="loansLineChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass Data from Django to JavaScript -->
+    {{ loan_years|json_script:"loan-years" }}
+    {{ loan_totals|json_script:"loan-totals" }}
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('loansLineChart').getContext('2d');
+    const years = JSON.parse(document.getElementById('loan-years').textContent || '[]');
+    const totals = JSON.parse(document.getElementById('loan-totals').textContent || '[]');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: years,
+            datasets: [{
+                label: 'Total Loans',
+                data: totals,
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                fill: true,
+                tension: 0.3,
+                pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                pointBorderColor: '#fff',
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

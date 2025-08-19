@@ -1,0 +1,18 @@
+<h1>Borrower Overview</h1>
+
+<table border="1">
+  <tr>
+    <th>Borrower</th>
+    <th>Total Loan</th>
+    <th>Total Paid</th>
+    <th>Balance</th>
+  </tr>
+  {% for data in overview_data %}
+    <tr>
+      <td>{{ data.borrower.name }}</td>
+      <td>{{ data.total_loan }}</td>
+      <td>{{ data.total_paid }}</td>
+      <td>{{ data.balance }}</td>
+    </tr>
+  {% endfor %}
+</table>

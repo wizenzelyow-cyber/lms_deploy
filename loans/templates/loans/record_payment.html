@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Record a Loan Payment</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+            {{ form.loan.label_tag }}
+            {{ form.loan|add_class:"form-control" }}
+            {% if form.loan.errors %}
+                <div class="text-danger small">{{ form.loan.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.amount.label_tag }}
+            {{ form.amount|add_class:"form-control" }}
+            {% if form.amount.errors %}
+                <div class="text-danger small">{{ form.amount.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.or_number.label_tag }}
+            {{ form.or_number|add_class:"form-control" }}
+            {% if form.or_number.errors %}
+                <div class="text-danger small">{{ form.or_number.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.payment_date.label_tag }}
+            {{ form.payment_date|add_class:"form-control" }}
+            {% if form.payment_date.errors %}
+                <div class="text-danger small">{{ form.payment_date.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.penalties.label_tag }}
+            {{ form.penalties|add_class:"form-control" }}
+            {% if form.penalties.errors %}
+                <div class="text-danger small">{{ form.penalties.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Payment</button>
+    </form>
+</div>
+{% endblock %}

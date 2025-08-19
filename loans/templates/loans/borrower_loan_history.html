@@ -1,0 +1,52 @@
+{% extends 'loans/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold">Loan History for {{ borrower.name }}</h2>
+    <p><strong>Address:</strong> {{ borrower.address }}</p>
+    <p><strong>Contact:</strong> {{ borrower.contact_no }}</p>
+
+    <hr>
+    <a href="{% url 'export_borrower_history_pdf' borrower.id %}" class="btn btn-danger mb-3">Export to PDF</a>
+
+    {% if loan_data %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Loan Type</th>
+                    <th>Amount</th>
+                    <th>Interest</th>
+                    <th>Service Fee</th>
+                    <th>Total Paid</th>
+                    <th>Total Interest Paid</th>
+                    <th>Total Penalties Paid</th>
+                    <th>Status</th>
+                    <th>Remaining Balance</th>
+                    <th>Loan Date</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in loan_data %}
+                <tr>
+                    <td>{{ item.loan.loan_type.name }}</td>
+                    <td>{{ item.loan.amount|floatformat:2|intcomma }}</td>
+                    <td>{{ item.interest_amount|floatformat:2|intcomma }}</td>
+                    <td>{{ item.service_fee_amount|floatformat:2|intcomma }}</td>
+                    <td>{{ item.total_paid|floatformat:2|intcomma }}</td>
+                    <td>{{ item.total_interest_paid|floatformat:2|intcomma }}</td>
+                    <td>{{ item.total_penalties_paid|floatformat:2|intcomma }}</td>
+                    <td>{{ item.loan.status }}</td>
+                    <td>{{ item.remaining_balance|floatformat:2|intcomma }}</td>
+                    <td>{{ item.loan.loan_date }}</td>
+                    <td>{{ item.loan.due_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted">No loan history found.</p>
+    {% endif %}
+</div>
+{% endblock %}

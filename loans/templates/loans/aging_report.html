@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<h1>Loan Aging Report</h1>
+
+<!-- Export Buttons -->
+<div style="margin-bottom: 20px;">
+    <strong>Export Report:</strong>
+    {% for fmt, url in export_urls.items %}
+        <a class="button" href="{{ url }}" style="margin-right: 10px;">Download {{ fmt|upper }}</a>
+    {% endfor %}
+</div>
+
+<!-- Loop through aging buckets -->
+{% for bucket_name, loans in aging_buckets.items %}
+    <h2>{{ bucket_name }} ({{ loans|length }})</h2>
+    
+    {% if loans %}
+        <table class="adminlist" style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+                <tr>
+                    <th>Borrower</th>
+                    <th>Loan Type</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Days Overdue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr class="{% cycle 'row1' 'row2' %}">
+                    <td>{{ loan.borrower.name|default_if_none:"-" }}</td>
+                    <td>{{ loan.loan_type.name|default_if_none:"-" }}</td>
+                    <td>{{ loan.amount|floatformat:2 }}</td>
+                    <td>{{ loan.due_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>{{ loan.days_overdue|default:"0" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No loans in this bucket.</p>
+    {% endif %}
+{% endfor %}
+{% endblock %}

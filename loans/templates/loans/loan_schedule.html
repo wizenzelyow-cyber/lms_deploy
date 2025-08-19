@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Installment Schedule for {{ loan.borrower.name }} - {{ loan.loan_type.name }}</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Due Date</th>
+            <th>Amount Due</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in schedule %}
+        <tr>
+            <td>{{ item.installment }}</td>
+            <td>{{ item.due_date }}</td>
+            <td>₱{{ item.amount_due }}</td>
+            <td>{{ item.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'loan_list' %}" class="btn btn-secondary">Back to Loan List</a>
+{% endblock %}
